@@ -9,6 +9,7 @@
 | Extensions | sqlite3, xml, zip, mbstring, gd | sqlite3, pdo_sqlite, xml, zip, mbstring, gd, pcov (pour la couverture) |
 | Composer | non précisé | 2.11.3 |
 | Fuseau horaire | « serveur à l'heure de Paris » | Europe/Paris, réglé explicitement |
+| Configuration PHP | `docs/exploitation/php.ini.prod` (dinfo-app1, 12/09/2024): erreurs non affichées, notices ignorées, mémoire 256M | Mêmes réglages, recopiés dans `docker/php74/Dockerfile` |
 | Serveur web | Apache, DocumentRoot `public/` | serveur intégré `php -S 0.0.0.0:8080 -t public` |
 
 Fichier d'environnement versionné : `docker/php74/Dockerfile`.
@@ -53,3 +54,4 @@ php -S 0.0.0.0:8080 -t public
 | 10 | `php -S localhost:8080 -t public` | Dans un conteneur, `localhost` n'est pas accessible depuis le navigateur de la machine hôte | `php -S 0.0.0.0:8080 -t public` et port 8080 publié |
 | 11 | Serveur dinfo-app0 (INSTALL.txt, 2021) | La crontab (relevé du 12/09/2024) concerne dinfo-app1 : la doc d'installation ne décrit plus le serveur réel | La crontab sert de référence pour les tâches planifiées |
 | 12 | Tâches planifiées : « voir crontab.txt » | Aucune n'est reproduite en local : le cache des totaux n'est pas recalculé la nuit, l'export paie n'est pas lancé automatiquement | Scripts lancés à la main ; `recalculer_cache.php` à lancer avant de comparer le web et les exports |
+| 13 | INSTALL.txt ne mentionne aucune configuration PHP | La configuration de production est dans `docs/exploitation/php.ini.prod`. Les réglages par défaut de PHP affichent toutes les erreurs (ce qui peut polluer les exports CSV) et limitent la mémoire à 128M | Réglages de production appliqués dans l'image, tests et exports relancés -> résultats identiques |
