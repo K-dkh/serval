@@ -13,6 +13,15 @@ RUN printf 'deb http://archive.debian.org/debian bullseye main\ndeb http://archi
 # Version de Composer figée pour la reproductibilité
 COPY --from=composer:2.11.3 /usr/bin/composer /usr/bin/composer
 ENV TZ=Europe/Paris
-RUN echo "date.timezone=Europe/Paris" > /usr/local/etc/php/conf.d/timezone.ini
-
+# Configuration PHP de production (docs/exploitation/php.ini.prod, relevé du 12/09/2024)
+RUN printf '%s\n' \
+      'date.timezone = "Europe/Paris"' \
+      'display_errors = Off' \
+      'log_errors = On' \
+      'error_reporting = E_ALL & ~E_DEPRECATED & ~E_STRICT & ~E_NOTICE' \
+      'memory_limit = 256M' \
+      'default_charset = "UTF-8"' \
+      > /usr/local/etc/php/conf.d/zz-production.ini
+      
 WORKDIR /app
+
