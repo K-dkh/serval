@@ -1,0 +1,46 @@
+
+
+Code Coverage Report:      
+  2026-12-29 22:55:37      
+                           
+ Summary:                  
+  Classes: 16.67% (3/18)   
+  Methods: 60.26% (47/78)  
+  Lines:   80.90% (521/644)
+
+Serval\AcademicYear
+  Methods:  50.00% ( 2/ 4)   Lines:  90.91% ( 30/ 33)
+Serval\Calculator\LegacyServiceCalculator
+  Methods: 100.00% ( 2/ 2)   Lines: 100.00% ( 40/ 40)
+Serval\Calculator\ServiceCalculator
+  Methods: 100.00% ( 3/ 3)   Lines: 100.00% ( 18/ 18)
+Serval\Database
+  Methods:   0.00% ( 0/ 3)   Lines:   0.00% (  0/  8)
+Serval\Export\PayrollExporter
+  Methods:   0.00% ( 0/ 2)   Lines:   0.00% (  0/ 20)
+Serval\Import\AdjustmentImporter
+  Methods:   0.00% ( 0/ 2)   Lines:   0.00% (  0/ 21)
+Serval\Import\CsvLegacyImporter
+  Methods:  66.67% ( 2/ 3)   Lines:  92.31% ( 48/ 52)
+Serval\Import\ExcelServiceImporter
+  Methods:  58.33% ( 7/12)   Lines:  95.71% (201/210)
+Serval\Report\OfficialReportService
+  Methods:  66.67% ( 6/ 9)   Lines:  95.24% ( 80/ 84)
+Serval\Report\ReportService
+  Methods:  50.00% ( 2/ 4)   Lines:  62.26% ( 33/ 53)
+Serval\Repository\AdjustmentRepository
+  Methods:  50.00% ( 2/ 4)   Lines:  50.00% (  5/ 10)
+Serval\Repository\CacheRepository
+  Methods:  60.00% ( 3/ 5)   Lines:  70.00% (  7/ 10)
+Serval\Repository\DechargeRepository
+  Methods: 100.00% ( 2/ 2)   Lines: 100.00% (  5/  5)
+Serval\Repository\ImportLogRepository
+  Methods:  75.00% ( 3/ 4)   Lines:  85.71% (  6/  7)
+Serval\Repository\ServiceRepository
+  Methods:  75.00% ( 3/ 4)   Lines:  83.33% ( 25/ 30)
+Serval\Repository\SnapshotRepository
+  Methods:  66.67% ( 2/ 3)   Lines:  33.33% (  4/ 12)
+Serval\Repository\TeacherRepository
+  Methods:  85.71% ( 6/ 7)   Lines:  87.50% ( 14/ 16)
+Serval\Repository\YearRepository
+  Methods:  40.00% ( 2/ 5)   Lines:  50.00% (  5/ 10)
