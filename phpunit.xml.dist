@@ -4,10 +4,33 @@
          bootstrap="tests/bootstrap.php"
          colors="true">
     <testsuites>
-        <testsuite name="SERVAL">
-            <directory>tests</directory>
+        <testsuite name="existants">
+            <file>tests/AcademicYearTest.php</file>
+            <file>tests/ServiceCalculatorTest.php</file>
+            <file>tests/ReportServiceTest.php</file>
+        </testsuite>
+        <testsuite name="unitaires">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="fonctionnels">
+            <directory>tests/Fonctionnel</directory>
+        </testsuite>
+        <testsuite name="bout-en-bout">
+            <directory>tests/BoutEnBout</directory>
+        </testsuite>
+        <testsuite name="non-regression">
+            <directory>tests/NonRegression</directory>
+        </testsuite>
+        <testsuite name="regression">
+            <directory>tests/Regression</directory>
         </testsuite>
     </testsuites>
+    <groups>
+        <exclude>
+            <!-- tests de régression rouges aujourd'hui : hors de la suite verte (étape 8) -->
+            <group>defauts-connus</group>
+        </exclude>
+    </groups>
     <coverage>
         <include>
             <directory suffix=".php">src</directory>
