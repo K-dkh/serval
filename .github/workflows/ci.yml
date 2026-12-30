@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  php74:
+    # Version obligatoire. Les tests tournent dans l'image docker/php74 : même PHP, mêmes extensions,
+    # même libxml et même php.ini que l'environnement de travail (livrable 1).
+    name: Tests (PHP 7.4)
+    runs-on: ubuntu-latest
+    env:
+      PHP: docker run --rm -v ${{ github.workspace }}:/app -w /app -e COMPOSER_NO_SECURITY_BLOCKING=1 serval-php74
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image PHP 7.4
+        run: docker build -t serval-php74 docker/php74
+
+      - name: Installation
+        run: |
+          $PHP composer install --no-interaction --no-progress
+          mkdir -p rapports
+
+      - name: Analyse syntaxique
+        run: $PHP sh -c "find src bin public templates tests outils -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"
+
+      - name: Tests existants
+        run: $PHP vendor/bin/phpunit --testsuite existants --log-junit rapports/existants.xml
+
+      - name: Tests unitaires
+        run: $PHP vendor/bin/phpunit --testsuite unitaires --log-junit rapports/unitaires.xml
+
+      - name: Tests fonctionnels
+        run: $PHP vendor/bin/phpunit --testsuite fonctionnels --log-junit rapports/fonctionnels.xml
+
+      - name: Tests de bout en bout
+        run: $PHP vendor/bin/phpunit --testsuite bout-en-bout --log-junit rapports/bout-en-bout.xml
+
+      - name: Golden masters (non-régression)
+        run: $PHP vendor/bin/phpunit --testsuite non-regression --log-junit rapports/non-regression.xml
+
+      - name: Couverture et seuils
+        run: |
+          $PHP vendor/bin/phpunit --coverage-clover rapports/clover.xml --coverage-text=rapports/couverture.txt
+          $PHP php outils/verifier_couverture.php rapports/clover.xml
+
+      - name: Défauts connus (informatif, rouges attendus)
+        if: always()
+        continue-on-error: true
+        run: $PHP vendor/bin/phpunit --group defauts-connus --log-junit rapports/defauts-connus.xml
+
+      - name: Rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-php-7.4
+          path: rapports/
+          retention-days: 30
+
+  php83:
+    name: Tests (PHP 8.3, observation)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      TZ: Europe/Paris
+      COMPOSER_NO_SECURITY_BLOCKING: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, zip, gd
+          ini-values: date.timezone=Europe/Paris
+          coverage: none
+
+      - name: Installation
+        run: |
+          composer install --no-interaction --no-progress --ignore-platform-req=php
+          mkdir -p rapports
+
+      - name: Analyse syntaxique
+        run: find src bin public templates tests outils -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Tests (toutes les suites vertes sous 7.4)
+        if: always()
+        run: vendor/bin/phpunit --log-junit rapports/php83.xml
+
+      - name: Rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-php-8.3
+          path: rapports/
+          retention-days: 30
