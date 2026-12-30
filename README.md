@@ -1,4 +1,6 @@
-# SERVAL — Services d'enseignement
+# SERVAL - Services d'enseignement
+
+[![CI](https://github.com/K-dkh/serval/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/K-dkh/serval/actions/workflows/ci.yml)
 
 SERVAL (« SERVices d'enseignement : Agrégation et vaLidation ») est l'application de gestion des
 services d'enseignement du département Informatique de l'Université de Rochebrune.
