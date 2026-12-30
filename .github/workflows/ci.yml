@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  TZ: Europe/Paris
+  # PhpSpreadsheet 1.12.0 est bloqué par l'audit de sécurité de Composer (décision D1)
+  COMPOSER_NO_SECURITY_BLOCKING: 1
+
+jobs:
+  tests:
+    name: Tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.observation }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '7.4'
+            observation: false
+            composer_options: ''
+          - php: '8.3'
+            observation: true
+            composer_options: '--ignore-platform-req=php'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, zip, gd
+          ini-values: date.timezone=Europe/Paris
+          coverage: pcov
+
+      - name: Cache des dépendances
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: vendor-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+
+      - name: Installation
+        run: |
+          composer install --no-interaction --no-progress ${{ matrix.composer_options }}
+          mkdir -p rapports
+
+      - name: Analyse syntaxique
+        run: find src bin public templates tests outils -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Tests existants
+        run: vendor/bin/phpunit --testsuite existants --log-junit rapports/existants.xml
+
+      - name: Tests unitaires
+        run: vendor/bin/phpunit --testsuite unitaires --log-junit rapports/unitaires.xml
+
+      - name: Tests fonctionnels
+        run: vendor/bin/phpunit --testsuite fonctionnels --log-junit rapports/fonctionnels.xml
+
+      - name: Tests de bout en bout
+        run: vendor/bin/phpunit --testsuite bout-en-bout --log-junit rapports/bout-en-bout.xml
+
+      - name: Golden masters (non-régression)
+        run: vendor/bin/phpunit --testsuite non-regression --log-junit rapports/non-regression.xml
+
+      - name: Couverture et seuils
+        if: matrix.php == '7.4'
+        run: |
+          vendor/bin/phpunit --coverage-clover rapports/clover.xml --coverage-text=rapports/couverture.txt
+          php outils/verifier_couverture.php rapports/clover.xml
+
+      - name: Défauts connus (informatif, rouges attendus)
+        if: always()
+        continue-on-error: true
+        run: vendor/bin/phpunit --group defauts-connus --log-junit rapports/defauts-connus.xml
+
+      - name: Rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-php-${{ matrix.php }}
+          path: rapports/
+          retention-days: 30
