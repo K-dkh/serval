@@ -82,4 +82,13 @@ final class PagesWebTest extends TestCase
         $this->assertStringContainsString('INFO-E2E-TEST', $fiche);
         $this->assertStringContainsString('saisie de test', $fiche);
     }
+
+    public function testStatistiquesParUe(): void
+    {
+        [$statut, , $page] = $this->requete('page=ue&annee=2024-2025');
+
+        $this->assertStringContainsString('200', $statut);
+        $this->assertStringContainsString('<td>INFO-L1-ALGO</td>', $page);
+        $this->assertStringContainsString('395,84', $page);
+    }
 }
