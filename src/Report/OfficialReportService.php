@@ -2,6 +2,8 @@
 namespace Serval\Report;
 
 use Serval\AcademicYear;
+use Serval\Horloge;
+use Serval\HorlogeSysteme;
 use Serval\Calculator\LegacyServiceCalculator;
 use Serval\Repository\AdjustmentRepository;
 use Serval\Repository\DechargeRepository;
@@ -123,9 +125,9 @@ class OfficialReportService
     }
 
     /** Date d'arrêté par défaut de l'export paie : dernier jour du mois précédent. */
-    public function dateArreteParDefaut()
+    public function dateArreteParDefaut(?Horloge $horloge = null)
     {
-        return date('Y-m-d', strtotime('last day of previous month'));
+        return ($horloge ?? new HorlogeSysteme())->maintenant()->modify('last day of previous month')->format('Y-m-d');
     }
 
     /**
