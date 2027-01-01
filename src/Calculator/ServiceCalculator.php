@@ -45,7 +45,7 @@ final class ServiceCalculator
         if ($part > 1) {
             $part = $part / 100;
         }
-        return round($heures * $groupes * $this->coefficients[$type] * $part, 2);
+        return round(RegleHetd::ligne($heures, $groupes, $this->coefficients[$type], $part), 2);
     }
 
     public function total(array $lignes): float
