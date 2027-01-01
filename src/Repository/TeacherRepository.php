@@ -48,10 +48,4 @@ class TeacherRepository
         }
         return null;
     }
-
-    public function save(array $t)
-    {
-        $st = $this->pdo->prepare('INSERT OR REPLACE INTO teachers (id, nom, prenom, statut, service_du, email, actif) VALUES (?, ?, ?, ?, ?, ?, 1)');
-        return $st->execute(array((string) $t['id'], $t['nom'], $t['prenom'], $t['statut'], $t['service_du'], isset($t['email']) ? $t['email'] : null));
-    }
 }

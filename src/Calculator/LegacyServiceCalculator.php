@@ -45,25 +45,7 @@ class LegacyServiceCalculator
         if ($p > 1) {
             $p = $p / 100;
         }
-        switch ($type) {
-            case 'CM':
-            case 'COURS':
-                $coef = 1.5;
-                break;
-            case 'TP':
-            case 'LAB':
-                $coef = 2 / 3;
-                break;
-            case 'PRJ':
-            case 'PROJECT':
-            case 'PROJET':
-                $coef = 0.5;
-                break;
-            case 'TD':
-            default:
-                $coef = 1;
-        }
-        return $h * $g * $coef * $p;
+        return RegleHetd::ligne($h, $g, RegleHetd::coefficientOfficiel($type), $p);
     }
 
     function total($lignes)

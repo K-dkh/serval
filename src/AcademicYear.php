@@ -57,10 +57,11 @@ class AcademicYear
     }
 
     /** Année universitaire en cours (bascule au 1er septembre). */
-    public static function current()
+    public static function current(?Horloge $horloge = null)
     {
-        $annee = (int) date('Y');
-        $mois = (int) date('n');
+        $maintenant = ($horloge ?? new HorlogeSysteme())->maintenant();
+        $annee = (int) $maintenant->format('Y');
+        $mois = (int) $maintenant->format('n');
         if ($mois >= 9) {
             return $annee . '-' . ($annee + 1);
         }
