@@ -21,13 +21,6 @@ class AdjustmentRepository
         return (float) $row['total'];
     }
 
-    public function findByYear($annee)
-    {
-        $st = $this->pdo->prepare('SELECT * FROM adjustments WHERE annee = ? ORDER BY id');
-        $st->execute(array($annee));
-        return $st->fetchAll();
-    }
-
     public function insert(array $a)
     {
         $st = $this->pdo->prepare('INSERT INTO adjustments (annee, teacher_id, heures_etd, motif, valide_par, date_validation, origine) VALUES (?, ?, ?, ?, ?, ?, ?)');

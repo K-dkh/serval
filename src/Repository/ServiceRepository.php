@@ -14,16 +14,6 @@ class ServiceRepository
         $this->pdo = $pdo;
     }
 
-    /** Lignes d'une année (toutes écritures de l'année confondues). */
-    public function findByYear($annee)
-    {
-        $variantes = AcademicYear::variants($annee);
-        $in = implode(',', array_fill(0, count($variantes), '?'));
-        $st = $this->pdo->prepare('SELECT * FROM services WHERE annee IN (' . $in . ') ORDER BY id');
-        $st->execute($variantes);
-        return $st->fetchAll();
-    }
-
     public function findByTeacherAndYear($teacherId, $annee)
     {
         $variantes = AcademicYear::variants($annee);

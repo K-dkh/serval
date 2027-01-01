@@ -23,10 +23,4 @@ class Database
     {
         return require __DIR__ . '/../config/config.php';
     }
-
-    /** Utilisé par les tests. */
-    public static function reset()
-    {
-        self::$pdo = null;
-    }
 }
