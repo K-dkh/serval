@@ -2,6 +2,8 @@
 namespace Serval\Repository;
 
 use Serval\AcademicYear;
+use Serval\Horloge;
+use Serval\HorlogeSysteme;
 
 class ServiceRepository
 {
@@ -51,6 +53,17 @@ class ServiceRepository
             isset($l['commentaire']) ? $l['commentaire'] : null,
             isset($l['source']) ? $l['source'] : null,
             isset($l['import_id']) ? $l['import_id'] : null,
+        ));
+    }
+
+    /** Saisie d'une ligne depuis le formulaire web (page « ajouter »), déplacée de public/index.php. */
+    public function ajouterSaisieWeb(array $saisie, ?Horloge $horloge = null)
+    {
+        $st = $this->pdo->prepare("INSERT INTO services (annee, teacher_id, ue, type, heures, groupes, part, commentaire, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'web', ?)");
+        return $st->execute(array(
+            AcademicYear::normalize($saisie['annee']), $saisie['teacher_id'], $saisie['ue'], strtoupper($saisie['type']),
+            str_replace(',', '.', $saisie['heures']), $saisie['groupes'], $saisie['part'], $saisie['commentaire'],
+            ($horloge ?? new HorlogeSysteme())->maintenant()->format('Y-m-d H:i:s'),
         ));
     }
 }

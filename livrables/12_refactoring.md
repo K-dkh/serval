@@ -1,8 +1,9 @@
 # Étape 12 - Refactoring
 
-Chaque pas est un commit, sans changement de comportement : toutes les suites, golden masters compris, restent vertes sans qu'on y touche.
+Chaque pas est un commit, sans changement de comportement: toutes les suites, golden masters compris, restent vertes sans qu'on y touche.
 
 | N° | Pas | Pourquoi | Fichiers | Preuve que rien ne change | Commit |
 |---|---|---|---|---|---|
 | 1 | Horloge injectable : `Horloge`, `HorlogeSysteme` ; `AcademicYear::current()` et `dateArreteParDefaut()` acceptent une horloge, l'heure du système par défaut | isoler l'accès à l'horloge ; rendre testable la bascule du 1er septembre et la date d'arrêté (tickets n° 5 et 7) | `src/Horloge.php`, `src/HorlogeSysteme.php`, `src/AcademicYear.php`, `src/Report/OfficialReportService.php` | suite complète verte ; nouveaux tests `Unit\HorlogeCaracterisationTest` | |
 | 2 | Le principe du calcul en un seul endroit : `RegleHetd::ligne()` (heures × groupes × coefficient × part) et la table des coefficients officiels, alias compris (remplace le `switch`) | calcul « unique en son principe » : les deux moteurs ne diffèrent plus que par leur lecture d'une ligne ; le nouveau type du ticket n° 2 s'ajoutera à un seul endroit | `src/Calculator/RegleHetd.php`, `LegacyServiceCalculator.php`, `ServiceCalculator.php` | 55 tests unitaires des deux moteurs et golden masters verts, sans modification | |
+| 3 | Accès à la base isolé : les deux requêtes SQL de `public/index.php` passent dans les dépôts (`ServiceRepository::ajouterSaisieWeb()`, `StatistiquesUeRepository::parAnnee()`), avec l'horloge du pas n° 1 pour la date de saisie | isoler l'accès à la base ; plus aucun SQL dans les pages | `public/index.php`, `src/Repository/ServiceRepository.php`, `src/Repository/StatistiquesUeRepository.php` | test ajouté avant le déplacement : `BoutEnBout\PagesWebTest::testStatistiquesParUe` ; saisie déjà couverte par `testSaisieDUneLignePuisAffichageSurLaFiche`. La requête UE est déplacée telle quelle, année concaténée comprise : ce défaut (registre n° 15) se corrige à l'étape 15 | |

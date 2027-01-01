@@ -6,6 +6,8 @@ use Serval\AcademicYear;
 use Serval\Database;
 use Serval\Report\ReportService;
 use Serval\Repository\ImportLogRepository;
+use Serval\Repository\ServiceRepository;
+use Serval\Repository\StatistiquesUeRepository;
 use Serval\Repository\TeacherRepository;
 use Serval\Repository\YearRepository;
 
@@ -46,8 +48,7 @@ switch ($page) {
 
     case 'ue':
         // statistiques par UE : vue SQL v_etd_par_ue
-        $res = $pdo->query("SELECT * FROM v_etd_par_ue WHERE annee = '" . $annee . "' ORDER BY ue");
-        $stats = $res ? $res->fetchAll() : array();
+        $stats = (new StatistiquesUeRepository($pdo))->parAnnee($annee);
         include __DIR__ . '/../templates/ue.php';
         break;
 
@@ -60,11 +61,7 @@ switch ($page) {
     case 'ajouter':
         // saisie rapide d'une ligne (secrétariat)
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $st = $pdo->prepare("INSERT INTO services (annee, teacher_id, ue, type, heures, groupes, part, commentaire, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'web', ?)");
-            $st->execute(array(
-                AcademicYear::normalize($_POST['annee']), $_POST['teacher_id'], $_POST['ue'], strtoupper($_POST['type']),
-                str_replace(',', '.', $_POST['heures']), $_POST['groupes'], $_POST['part'], $_POST['commentaire'], date('Y-m-d H:i:s'),
-            ));
+            (new ServiceRepository($pdo))->ajouterSaisieWeb($_POST);
             header('Location: index.php?page=enseignant&id=' . urlencode($_POST['teacher_id']) . '&annee=' . urlencode($_POST['annee']));
             exit;
         }
